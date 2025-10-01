@@ -1,0 +1,38 @@
+version: '3'
+
+services:
+  app:
+    build:
+      context: .  # Usamos el Dockerfile de la raíz del proyecto
+    container_name: fcctpreact
+    volumes:
+      - ./src:/var/www/html  # Sincronizamos el código fuente con el contenedor
+      - db_data:/var/lib/mysql  # Persistencia de la base de datos
+    ports:
+      - 8886:80  # Acceder al contenedor a través del puerto 8884
+    environment:
+      # Aquí configuramos las credenciales para la base de datos MariaDB
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${MYSQL_DATABASE}
+      DB_USERNAME: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+    depends_on:
+      - db  # Asegurarse de que MariaDB esté corriendo antes de iniciar la aplicación
+
+  db:
+    image: mariadb:latest  # Usamos la imagen oficial de MariaDB
+    container_name: fcctpreact_db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}  # Contraseña del root
+      MYSQL_DATABASE: ${MYSQL_DATABASE}  # Nombre de la base de datos
+      MYSQL_USER: ${MYSQL_USER}  # Nombre de usuario de la base de datos
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}  # Contraseña del usuario de la base de datos
+    volumes:
+      - db_data:/var/lib/mysql  # Persistencia de la base de datos
+    ports:
+      - 3316:3306  # Puerto para acceder a la base de datos MariaDB desde fuera del contenedor
+
+volumes:
+  db_data: {}  # Volumen para persistencia de datos de MariaDB
